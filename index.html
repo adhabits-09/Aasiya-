@@ -35,8 +35,6 @@
     </script>
     <noscript><img height="1" width="1" style="display:none"
     src="https://www.facebook.com/tr?id=2245113423021297&ev=PageView&noscript=1"/></noscript>
-    <noscript><img height="1" width="1" style="display:none"
-    src="https://www.facebook.com/tr?id=4301412276824662&ev=PageView&noscript=1"/></noscript>
     <!-- End Meta Pixel Code -->
 
     <style>
@@ -391,15 +389,26 @@ mainForm.addEventListener('submit',e=>{
     fd.append('profession',profession);
     fd.append('source',sourceInfo.value||'Website');
     fd.append('timestamp',new Date().toISOString());
-    fetch(SCRIPT_URL,{method:'POST',body:fd,mode:'no-cors'}).catch(()=>{});
+    fetch(SCRIPT_URL,{method:'POST',body:fd,mode:'no-cors',keepalive:true}).catch(()=>{});
 
-    // Meta Pixel - Contact event
-    if(typeof fbq!=='undefined'){fbq('track','Contact')}
-
-    // WhatsApp
+    // WhatsApp message
     const msg=encodeURIComponent(`Hello Ma'am,\n\nI am interested in learning digital skills & earning from home. Here are my details:\n\nName: ${name}\nPhone: ${phone}\nAge: ${age}\nGender: ${gender}\nProfession: ${profession}\n\nPlease share next steps. Thank you! 💖`);
-    window.open(`https://wa.me/${WA_NUMBER_INT}?text=${msg}`,'_blank');
-    closeForm();
+    const waUrl=`https://wa.me/${WA_NUMBER_INT}?text=${msg}`;
+
+    // Meta Pixel - Contact event (sirf ek baar, valid form submit par)
+    const submitBtn=mainForm.querySelector('button[type="submit"]');
+    if(submitBtn.disabled)return;
+    submitBtn.disabled=true;
+    if(typeof fbq==='function'){
+        fbq('track','Contact',{content_name:'WhatsApp Form',source:sourceInfo.value||'Website'},{eventID:'contact_'+Date.now()});
+    }
+
+    // Thoda ruk ke WhatsApp kholo, taaki Contact event Meta tak pahunch jaye
+    setTimeout(()=>{
+        submitBtn.disabled=false;
+        closeForm();
+        window.location.href=waUrl;
+    },700);
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeForm()});
 </script>
